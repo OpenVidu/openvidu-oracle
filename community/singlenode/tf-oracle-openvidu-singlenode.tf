@@ -1273,7 +1273,7 @@ CONFIG_S3_EOF
     firewalld
 
   # Install OCI CLI via pipx (required on modern Ubuntu)
-  OCI_CLI_VERSION="3.96.3"
+  OCI_CLI_VERSION="3.97.1"
   pipx install oci-cli==$${OCI_CLI_VERSION}
 
   # Add pipx bin dir to PATH so 'oci' is found
