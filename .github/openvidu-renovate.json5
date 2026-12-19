@@ -1,0 +1,87 @@
+// Dependencies of OpenVidu/openvidu-oracle: which ones are updated, and how.
+//
+// The central dependency automation of OpenVidu runs Renovate with this file, on the main
+// branch. The Renovate and Dependabot apps of GitHub do not read it. Every dependency has one of
+// these types, in `dependencyDashboardCategory`:
+//
+//   1 production    ends inside an artifact that OpenVidu ships: here, the Terraform templates
+//                   themselves, which users deploy as they are, what their instances install,
+//                   and the openvidu-oci-scalein image, built from pro/scalein-function. New
+//                   versions are merged on their own when the tests pass
+//   2 manual        new versions are only reported: a person starts the update. The fnproject
+//                   Python images of the scale-in function (their rule says why)
+//   3 development   everything else. None here
+//
+// Major versions are only reported, whatever the type. A dependency that matches no rule has
+// no type, and the automation reports it.
+//
+// Not updated here: the version of OpenVidu that the instances install (OPENVIDU_VERSION),
+// which the release sets.
+//
+// The last rule that matches a dependency wins.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  customManagers: [
+    {
+      customType: "regex",
+      description: "The OCI CLI that the instances install with pipx",
+      managerFilePatterns: ["/\\.tf$/"],
+      matchStrings: ["OCI_CLI_VERSION=\"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "oci-cli",
+      datasourceTemplate: "pypi",
+    },
+    {
+      // Only a new Ubuntu LTS changes it, which is a major version: it is only reported.
+      customType: "regex",
+      description: "The Ubuntu of the instances, whose newest image each template looks up",
+      managerFilePatterns: ["/\\.tf$/"],
+      matchStrings: ["operating_system_version\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "ubuntu",
+      datasourceTemplate: "docker",
+      versioningTemplate: "ubuntu",
+    },
+  ],
+
+  packageRules: [
+    // --- Type 1 ---------------------------------------------------------------------------
+    {
+      description: "What the instances run: the OCI CLI and Ubuntu",
+      matchManagers: ["custom.regex"],
+      matchDepNames: ["oci-cli", "ubuntu"],
+      dependencyDashboardCategory: "1 production",
+    },
+
+    // --- Type 2 ---------------------------------------------------------------------------
+    {
+      // The Python version is also in the paths and packages that the Dockerfile removes from
+      // the runtime (python3.12-pip, /usr/local/lib/python3.12/...), and the build stage and
+      // the runtime must move together.
+      description: "The fnproject Python images of the openvidu-oci-scalein image: a person moves them",
+      matchManagers: ["dockerfile"],
+      matchFileNames: ["pro/scalein-function/Dockerfile"],
+      matchDepNames: ["fnproject/python"],
+      dependencyDashboardApproval: true,
+      dependencyDashboardCategory: "2 manual",
+    },
+
+    // --- Not updated here -----------------------------------------------------------------
+    {
+      // Each build of the image installs the newest oci and fdk that they allow.
+      description: "The minimum versions of the scale-in function's requirements.txt",
+      matchManagers: ["pip_requirements"],
+      matchFileNames: ["pro/scalein-function/requirements.txt"],
+      enabled: false,
+    },
+    {
+      description: "Minimum versions: the Terraform and provider constraints of versions.tf",
+      matchManagers: ["terraform"],
+      matchDepTypes: ["required_version", "required_provider", "provider"],
+      enabled: false,
+    },
+  ],
+
+  // Moved by hand:
+  // - yq (YQ_VERSION in the Elastic and HA templates), together with the SHA-256 of its two
+  //   tarballs (yq_sha256), which the instances check and Renovate cannot compute.
+}
