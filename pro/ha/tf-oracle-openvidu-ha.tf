@@ -1120,7 +1120,7 @@ locals {
   # others (VM.Standard.E*, VM.Standard3/2, BM.Standard2...) are x86.
   is_arm_instance = startswith(var.masterNodeShape, "VM.Standard.A") || startswith(var.masterNodeShape, "BM.Standard.A")
   yq_arch         = local.is_arm_instance ? "arm64" : "amd64"
-  yq_sha256       = local.is_arm_instance ? "980de87c439acb5172707560dd137e9fe4a1628af5aaf6f33b293f04c71d4e9d" : "09a25baa0e136b8633949e03117fc82cb9e50d10910f988ef17a1305539ebce4"
+  yq_sha256       = local.is_arm_instance ? "8c6ab9c3986a59dc25ae18ae26218e06f8195539879057cc1455acaaf197e9c0" : "9712220c831772cd6f82598900dafb30542ba525d0345d8b0b7eda5fe7bd12ee"
 
   # Common OCI Vault helpers (single source of truth for retry, query
   # sanitization, and vault read/write), sourced by store_secret /
@@ -2047,7 +2047,7 @@ set -e
 
 OPENVIDU_VERSION=main
 DOMAIN=
-YQ_VERSION=v4.54.3
+YQ_VERSION=v4.55.1
 echo "DPkg::Lock::Timeout \"-1\";" > /etc/apt/apt.conf.d/99timeout
 
 # FIX-OR-1: bounded retry around transient apt bootstrap (flaky mirror/throttling).
@@ -2986,7 +2986,7 @@ CONFIG_S3_EOF
 
   # Install OCI CLI via pipx (correct method on modern Ubuntu)
   export HOME="/root"
-  OCI_CLI_VERSION="3.98.0"
+  OCI_CLI_VERSION="3.99.0"
   # FIX-OR-1: bounded retry around transient pipx/PyPI install (throttled index).
   # Idempotent; exits non-zero after 5 failed attempts (set -e surfaces it).
   for i in 1 2 3 4 5; do
@@ -3323,7 +3323,7 @@ apt-get update && apt-get install -y \
 
 # Install OCI CLI via pipx — required by install script and pre-drain daemon
 export HOME="/root"
-OCI_CLI_VERSION="3.98.0"
+OCI_CLI_VERSION="3.99.0"
 pipx install oci-cli==$${OCI_CLI_VERSION} || ov_media_bootstrap_failed "pipx install oci-cli failed"
 export PATH="$PATH:$HOME/.local/bin"
 
